@@ -224,7 +224,9 @@ textarea.in{resize:vertical;min-height:64px}
 .pframe{position:relative;height:46cqh;aspect-ratio:1.25;max-width:100%;border-radius:3.2cqmin;background:linear-gradient(160deg,#fff,#eceae6);box-shadow:0 4cqmin 10cqmin rgba(0,0,0,.55),0 0 16cqmin rgba(255,75,54,.2);overflow:hidden;transition:height 1s cubic-bezier(.2,.8,.2,1);animation:float 6s ease-in-out infinite}
 #show:not([data-phase=intro]) #stage .pframe{height:32cqh}
 .pframe img{width:100%;height:100%;object-fit:contain;padding:2.6cqmin;display:block}
-.pnone[hidden],.pframe img[hidden]{display:none!important}.pnone{position:absolute;inset:0;display:grid;place-items:center;color:#c9c6bf}.pnone svg.i{width:12cqmin;height:12cqmin;stroke-width:1.2}
+.pnone[hidden],.pframe img[hidden]{display:none!important}
+#stage .pframe.flip{animation:flip .2s ease-out}@keyframes flip{from{transform:perspective(800px) rotateY(55deg) scale(.96);opacity:.55}}
+.mys #stage .pnone{color:#ffab00;background:radial-gradient(60% 60% at 50% 50%,rgba(255,171,0,.18),transparent)}.mys #stage .pnone svg.i{animation:float 1.6s ease-in-out infinite}.mys #sProd{color:#ffcf6b}.pnone{position:absolute;inset:0;display:grid;place-items:center;color:#c9c6bf}.pnone svg.i{width:12cqmin;height:12cqmin;stroke-width:1.2}
 @keyframes float{50%{transform:translateY(-1cqmin)}}
 .ilus{position:absolute;right:1.6cqmin;bottom:1.3cqmin;font-size:max(1.5cqmin,11px);font-weight:600;color:#6b6f78;background:rgba(255,255,255,.82);padding:.3cqmin 1cqmin;border-radius:99px;pointer-events:none}.pframe img[hidden]~.ilus{display:none}
 #sProd{font-size:6.6cqmin;font-weight:800;line-height:1.02;letter-spacing:-.01em;max-width:22ch;transition:font-size .8s}
@@ -456,7 +458,7 @@ const STL={draft:'Rascunho',running:'Em andamento',paused:'Pausada',finished:'Fi
 const STC={draft:'',running:'run',paused:'pause',finished:'fin'};
 const DST={pending:'Aguardando confirmação',ok:'Confirmado',void:'Anulado'};
 const TABS=[['campanha','Campanha','home'],['participantes','Participantes','users'],['premios','Prêmios','gift'],['numeros','Números','grid'],['resultados','Resultados','trophy'],['bingo','Bingo','ball']];
-let S=null,TAB='campanha',Q='',IMP=null,EDIT=null;
+let SHARE=null;let S=null,TAB='campanha',Q='',IMP=null,EDIT=null;
 const IMG={};
 
 /* ---------- regras e dados derivados ---------- */
@@ -466,7 +468,10 @@ const pad=n=>String(n).padStart(String(S.c.end).length,'0');
 const slots=st=>{const o=[];for(const p of st.pr)for(let k=1;k<=p.qty;k++)o.push({key:p.id+'#'+k,pid:p.id,k});return o};
 const usedSet=st=>new Set(st.d.map(x=>x.n));
 const okKeys=st=>new Set(st.d.filter(x=>x.st==='ok').map(x=>x.key));
-const curSlot=st=>{const ok=okKeys(st);return slots(st).find(s=>!ok.has(s.key))||null};
+const remain=st=>{const ok=okKeys(st);return slots(st).filter(s=>!ok.has(s.key))};
+const rndOrder=st=>(st||S).c.order==='random';
+const curSlot=st=>{const r=remain(st);if(!rndOrder(st))return r[0]||null;return r.find(s=>s.key===st.c.cur)||null};
+const needPick=st=>rndOrder(st)&&!pendingOf(st)&&!curSlot(st)&&remain(st).length>0;
 const pendingOf=st=>st.d.find(x=>x.st==='pending')||null;
 const avail=st=>{const u=usedSet(st);return st.p.filter(x=>!u.has(x.n))};
 const numMode=st=>(st||S).c.mode==='numbers';
@@ -536,7 +541,7 @@ function render(){head();for(const s of document.querySelectorAll('[data-tab]'))
 /* ---------- aba Campanha ---------- */
 function rCamp(){
   const st=S,sl=slots(st),ok=okKeys(st),cs=curSlot(st),pd=pendingOf(st),av=availCount(st),nm=numMode(st),tot=st.c.end-st.c.start+1;
-  const nx=pd?{pid:pd.pid}:cs,np=nx?prod(nx.pid):null,idx=nx?sl.findIndex(s=>s.key===(pd?pd.key:cs.key)):-1;
+  const nx=pd?{pid:pd.pid}:cs,np=nx?prod(nx.pid):null,idx=rndOrder(st)?ok.size:(nx?sl.findIndex(s=>s.key===(pd?pd.key:cs.key)):-1),mys=needPick(st);
   const steps=[['Criar a campanha',!!st.c.name,'campanha'],['Definir a quantidade de números',!!st.c.name&&tot>0,'campanha'],[nm?'Participantes: todos os números da faixa':'Cadastrar ou importar os participantes',hasPool(st),nm?'campanha':'participantes'],['Cadastrar os prêmios e suas fotografias',st.pr.length>0&&st.pr.every(p=>IMG[p.id]),'premios'],['Definir a quantidade e a ordem dos sorteios',sl.length>0,'premios'],['Abrir o modo apresentação',st.c.opened,'show'],['Iniciar os sorteios',st.d.length>0,'show'],['Visualizar os ganhadores',ok.size>0,'resultados'],['Finalizar e exportar os resultados',st.c.status==='finished'&&st.c.exported,'resultados']];
   const sb={draft:`<button class="btn acc" data-act="run">${ic('play')}Iniciar campanha</button>`,running:`<button class="btn" data-act="pause">${ic('pause')}Pausar</button><button class="btn" data-act="finish">${ic('flag')}Finalizar</button>`,paused:`<button class="btn acc" data-act="run">${ic('play')}Retomar</button><button class="btn" data-act="finish">${ic('flag')}Finalizar</button>`,finished:`<button class="btn" data-act="reopen">${ic('refresh')}Reabrir campanha</button>`}[st.c.status];
   $('#sec-campanha').innerHTML=`
@@ -544,8 +549,8 @@ function rCamp(){
     <div class="card stage">
       <div class="ph2">${np?imgOr(np.id):ic('gift')}</div>
       <div>
-        <small>${pd?'Resultado aguardando confirmação':np?`Próximo: sorteio ${idx+1} de ${sl.length}`:sl.length?'Todos os sorteios concluídos':'Nenhum prêmio cadastrado'}</small>
-        <h2>${np?esc(np.name):sl.length?'Campanha concluída':'Cadastre os prêmios'}</h2>
+        <small>${pd?'Resultado aguardando confirmação':np?`Próximo: sorteio ${idx+1} de ${sl.length}`:mys?`Próximo: sorteio ${idx+1} de ${sl.length} · prêmio sorteado na hora`:sl.length?'Todos os sorteios concluídos':'Nenhum prêmio cadastrado'}</small>
+        <h2>${np?esc(np.name):mys?'Prêmio surpresa':sl.length?'Campanha concluída':'Cadastre os prêmios'}</h2>
         ${sl.length&&sl.length<=60?`<div class="pgs">${sl.map(s=>`<i class="${ok.has(s.key)?'d':''}"></i>`).join('')}</div>`:''}
         <button class="btn acc" data-act="show">${ic('monitor')}Abrir modo apresentação</button>
       </div>
@@ -586,6 +591,18 @@ function rCamp(){
       <button class="btn dng" data-act="wipe">${ic('trash')}Começar campanha nova</button>
       ${st.c.sample?'':`<button class="btn" data-act="sample">${ic('play')}Carregar exemplo</button>`}
     </div>
+  </div>
+  <div class="card">
+    <h2>Compartilhar campanha</h2>
+    <p class="mut">Envie a campanha já configurada para outra pessoa: nome, faixa de números, participantes, prêmios, tipo de sorteio, ordem dos prêmios e o prêmio do bingo. Os resultados dos sorteios e as bolas marcadas não vão junto.</p>
+    <div class="acts">
+      <button class="btn acc" data-act="sharelink">${ic('next')}Gerar link</button>
+      <button class="btn" data-act="cfgexp">${ic('download')}Baixar arquivo da campanha</button>
+      <label class="btn">${ic('upload')}Importar arquivo<input type="file" id="cfgImp" accept=".json,application/json" hidden></label>
+    </div>
+    ${SHARE?`<div class="acts" style="flex-wrap:nowrap"><input class="in" id="shrL" readonly value="${esc(SHARE.url)}" aria-label="Link da campanha"><button class="btn" data-act="copylink">${ic('file')}Copiar</button><a class="btn" href="https://wa.me/?text=${encodeURIComponent('Campanha de sorteio configurada: '+SHARE.url)}" target="_blank" rel="noopener">WhatsApp</a></div>
+    <p class="mut" style="margin:0">Quem abrir o link confirma a importação e recebe tudo pronto no navegador dela.${SHARE.miss?` <b style="color:var(--warn)">${SHARE.miss} foto(s) enviada(s) do computador não cabem no link.</b> Para levar as fotos junto, mande o arquivo da campanha.`:''}</p>`:''}
+    <p class="mut" style="margin:0">O arquivo da campanha leva tudo, inclusive as fotos. A outra pessoa abre o site e clica em <b>Importar arquivo</b>.</p>
   </div>`;
 }
 
@@ -632,9 +649,10 @@ function rProd(){
   const sl=slots(S);
   $('#sec-premios').innerHTML=`
   <div class="card">
-    <div class="rowb"><div><h2>Prêmios</h2><p class="mut" style="margin:6px 0 0">${S.pr.length} prêmio(s) · ${sl.length} sorteio(s) no total. Cada ganhador é um sorteio, na ordem abaixo.</p></div>
+    <div class="rowb"><div><h2>Prêmios</h2><p class="mut" style="margin:6px 0 0">${S.pr.length} prêmio(s) · ${sl.length} sorteio(s) no total. ${rndOrder()?'O prêmio de cada sorteio é escolhido na hora, ao vivo, entre os que ainda não saíram.':'Cada ganhador é um sorteio, na ordem abaixo.'}</p></div>
       <button class="btn acc" data-act="addprod">${ic('plus')}Adicionar prêmio</button></div>
-    ${sl.length?`<div class="seq">${sl.map((s,i)=>{const p=prod(s.pid);return `<span class="chip ${okKeys(S).has(s.key)?'fin':''}">${i+1}. ${esc(p.name)}${p.qty>1?` (${s.k}/${p.qty})`:''}</span>`}).join('')}</div>`:''}
+    <label class="f" style="max-width:520px">Ordem dos prêmios<select class="in" id="prOrder" ${pendingOf(S)?'disabled':''}><option value="fixed" ${rndOrder()?'':'selected'}>Na ordem cadastrada abaixo</option><option value="random" ${rndOrder()?'selected':''}>Aleatória — o prêmio é sorteado na hora, a cada sorteio</option></select></label>
+    ${sl.length?`<div class="seq">${sl.map((s,i)=>{const p=prod(s.pid);return `<span class="chip ${okKeys(S).has(s.key)?'fin':''}">${rndOrder()?'':(i+1)+'. '}${esc(p.name)}${p.qty>1?` (${s.k}/${p.qty})`:''}</span>`}).join('')}</div>`:''}
   </div>
   <div class="plist">${S.pr.length?S.pr.map((p,i)=>{const done=S.d.filter(d=>d.pid===p.id&&d.st==='ok').length;return `
     <div class="prow" data-id="${p.id}">
@@ -664,7 +682,7 @@ function rRes(){
   $('#sec-resultados').innerHTML=`<div class="card"><div class="rowb"><div><h2>Resultados</h2><p class="mut" style="margin:6px 0 0">${okKeys(S).size} de ${sl.length} sorteio(s) confirmados</p></div>
     <div class="acts"><button class="btn" data-act="xls" ${S.d.length?'':'disabled'}>${ic('download')}Exportar Excel</button><button class="btn" data-act="pdf" ${S.d.length?'':'disabled'}>${ic('file')}Exportar PDF</button></div></div></div>
   ${list.length?`<div class="rgrid">${list.map(d=>`<article class="rc ${d.st==='void'?'void':''}" data-d="${d.id}"><div class="ri">${imgOr(d.pid)}</div><div class="rb">
-    <div class="rowb"><span class="chip ${d.st==='ok'?'run':d.st==='pending'?'pause':'fin'}">${DST[d.st]}</span><span class="mut">Sorteio ${ord(d.key)||'–'}</span></div>
+    <div class="rowb"><span class="chip ${d.st==='ok'?'run':d.st==='pending'?'pause':'fin'}">${DST[d.st]}</span><span class="mut">Sorteio ${d.seqn||ord(d.key)||'–'}</span></div>
     <h3>${esc(who(d))}</h3><span class="mut">${esc(d.pname)}${d.dept?' · '+esc(d.dept):''}</span>
     <div class="rm"><span>Nº <b>${pad(d.n)}</b></span><span>${fmtD(d.at)} às ${fmtT(d.at)}</span></div>
     ${d.st!=='void'?`<div><button class="btn dng" data-act="void">${ic('x')}Anular resultado</button></div>`:''}</div></article>`).join('')}</div>`:`<div class="card empty">Nenhum sorteio realizado ainda.</div>`}`;
@@ -696,7 +714,7 @@ document.addEventListener('click',async e=>{
   if(a==='pause')return setStatus('paused');
   if(a==='finish'){if(await ask({title:'Finalizar a campanha?',text:'Nenhum novo sorteio poderá ser feito até a campanha ser reaberta. Os resultados ficam salvos.',ok:'Finalizar'}))setStatus('finished');return}
   if(a==='reopen'){if(await ask({title:'Reabrir a campanha?',text:'Os sorteios restantes voltam a ficar liberados. Os ganhadores já registrados continuam fora.',ok:'Reabrir'}))setStatus('running');return}
-  if(a==='reset'){if(await ask({title:'Reiniciar sorteios',text:'Todos os resultados serão apagados e todos os números voltarão a ficar disponíveis. Participantes e prêmios são mantidos.',ok:'Reiniciar',danger:true,type:'REINICIAR'})){if(await save(st=>{st.d=[];st.c.status='draft';st.c.exported=false}))toast('Sorteios reiniciados.')}return}
+  if(a==='reset'){if(await ask({title:'Reiniciar sorteios',text:'Todos os resultados serão apagados e todos os números voltarão a ficar disponíveis. Participantes e prêmios são mantidos.',ok:'Reiniciar',danger:true,type:'REINICIAR'})){if(await save(st=>{st.d=[];st.c.status='draft';st.c.exported=false;st.c.cur=null}))toast('Sorteios reiniciados.')}return}
   if(a==='wipe'){if(await ask({title:'Começar uma campanha nova?',text:'Participantes, prêmios, fotos e resultados desta campanha serão apagados. Exporte os resultados antes, se precisar.',ok:'Apagar e começar',danger:!S.c.sample,type:S.c.sample?'':'APAGAR'})){await clearImgs();IMP=null;Q='';if(await save(st=>{Object.assign(st,blank())})){location.hash='campanha';toast('Campanha nova pronta para configurar.')}}return}
   if(a==='sample'){if(!S.p.length&&!S.pr.length||await ask({title:'Carregar o exemplo?',text:'Os dados atuais serão substituídos pela campanha de exemplo.',ok:'Substituir',danger:true})){await loadSample();render()}return}
   if(a==='tpl')return saveFile('modelo-participantes.csv',new Blob(['﻿Numero;Nome;Departamento\r\n1;Maria Aparecida Silva;Comercial\r\n2;João Pedro Souza;Compras\r\n'],{type:'text/csv'}));
@@ -711,6 +729,9 @@ document.addEventListener('click',async e=>{
   if(a==='up'||a==='down'){await save(st=>{const i=st.pr.findIndex(p=>p.id===id),j=a==='up'?i-1:i+1;if(i<0||j<0||j>=st.pr.length)return;[st.pr[i],st.pr[j]]=[st.pr[j],st.pr[i]]});return}
   if(a==='delprod'){const p=prod(id);if(p&&await ask({title:'Excluir prêmio?',text:p.name,ok:'Excluir',danger:true})){if(await save(st=>{if(st.d.some(d=>d.pid===id&&d.st!=='void'))throw new Error('Este prêmio já tem sorteio registrado e não pode ser excluído.');st.pr=st.pr.filter(x=>x.id!==id)}))delImg(id)}return}
   if(a==='void'){const did=b.closest('[data-d]').dataset.d,d=S.d.find(x=>x.id===did);if(d&&await ask({title:'Anular este resultado?',text:`${pad(d.n)}${d.name?' · '+d.name:''} (${d.pname}). O número continuará fora dos próximos sorteios e este prêmio será sorteado novamente.`,ok:'Anular',danger:true,type:'ANULAR'}))await save(st=>{const x=st.d.find(y=>y.id===did);if(!x||x.st==='void')throw new Error('Resultado não encontrado.');x.st='void';x.vat=Date.now()});return}
+  if(a==='sharelink'){try{const t=await packLink();const base=location.href.split('#')[0];SHARE={url:base+'#c='+t,miss:Object.values(IMG).filter(v=>/^data:/.test(v)).length};render();const i=$('#shrL');if(i){i.focus();i.select()}}catch(e){toast('Este navegador não consegue gerar o link. Use o arquivo da campanha.','err')}return}
+  if(a==='copylink'){const i=$('#shrL');try{await navigator.clipboard.writeText(i.value);toast('Link copiado.')}catch(e){i.focus();i.select();toast('Selecionei o link: use Ctrl+C para copiar.')}return}
+  if(a==='cfgexp')return saveFile(`Campanha ${(S.c.name||'sorteio').replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'sorteio'}.json`,new Blob([JSON.stringify(cfgPayload(true))],{type:'application/json'}));
   if(a==='xls')return xlsxExport();
   if(a==='pdf')return pdfExport();
 });
@@ -734,6 +755,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('tr
 document.addEventListener('change',async e=>{
   const t=e.target;
   if(t.dataset.bf){await save(st=>{st.b[t.dataset.bf]=t.value.trim()},false);return}
+  if(t.id==='prOrder'){await save(st=>{if(pendingOf(st))throw new Error('Confirme ou anule o resultado pendente antes de trocar a ordem.');st.c.order=t.value;st.c.cur=null});return}
   if(t.id==='bMax'){await save(st=>{if(st.b.drawn.length)throw new Error('Comece uma nova rodada para trocar o tipo de bingo.');st.b.max=+t.value});return}
   if(t.id==='cfMode'){await save(st=>{if(st.d.length)throw new Error('Reinicie os sorteios para trocar o tipo de sorteio.');st.c.mode=t.value});return}
   if(t.id==='cfName'){await save(st=>{st.c.name=t.value.trim()},false);return}
@@ -744,6 +766,7 @@ document.addEventListener('change',async e=>{
     const v=t.value.trim();await save(st=>{const p=st.pr.find(x=>x.id===id);if(!p)return;p[f]=f==='name'?(v||'Prêmio sem nome'):v;if(f==='name')for(const d of st.d)if(d.pid===id)d.pname=p.name},false);if(f==='name'&&TAB==='premios')rProdSeq();return}
   if(t.hasAttribute('data-link')&&t.value.trim()){await photoFromUrl(t.closest('[data-id]').dataset.id,t.value);return}
   if(t.dataset.file==='img'&&t.files[0]){await setPhoto(t.closest('[data-id]').dataset.id,t.files[0]);return}
+  if(t.id==='cfgImp'&&t.files[0]){const f=t.files[0];t.value='';let cfg;try{cfg=JSON.parse(await f.text())}catch(e){return toast('Este arquivo não é uma campanha válida.','err')}if(await importCfg(cfg))location.hash='campanha',render();return}
   if(t.id==='impF'&&t.files[0]){await importFile(t.files[0]);t.value='';return}
 });
 function rProdSeq(){const a=document.activeElement&&document.activeElement.closest('.prow')?null:1;if(a)rProd()}
@@ -765,6 +788,27 @@ async function photoFromUrl(id,url){
 document.addEventListener('paste',e=>{const row=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.prow,.bprize');if(!row||!e.clipboardData)return;const f=[...e.clipboardData.files].find(x=>/^image\//.test(x.type));if(f){e.preventDefault();setPhoto(row.dataset.id,f);return}const t=e.target;if(t.hasAttribute&&t.hasAttribute('data-link'))setTimeout(()=>t.blur(),0)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.hasAttribute&&e.target.hasAttribute('data-link')){e.preventDefault();e.target.blur()}});
 async function setPhoto(id,f){try{const d=await toJpeg(f);await putImg(id,d);render();toast('Foto do prêmio salva.')}catch(e){toast(e.message,'err')}}
+
+/* ---------- compartilhar campanha ---------- */
+function cfgPayload(withImgs){const st=S;return {app:'sorteio-ao-vivo',v:1,c:{name:st.c.name,start:st.c.start,end:st.c.end,mode:st.c.mode,order:st.c.order||'fixed'},p:st.p.map(x=>({n:x.n,name:x.name,dept:x.dept||''})),pr:st.pr.map(x=>({id:x.id,name:x.name,desc:x.desc||'',qty:x.qty})),b:{max:st.b.max,pname:st.b.pname||''},img:Object.fromEntries(Object.entries(IMG).filter(([k,v])=>withImgs?true:/^https?:\/\//i.test(v)))}}
+async function packLink(){const j=new TextEncoder().encode(JSON.stringify(cfgPayload(false)));const buf=new Uint8Array(await new Response(new Blob([j]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());let bin='';for(let i=0;i<buf.length;i+=8192)bin+=String.fromCharCode.apply(null,buf.subarray(i,i+8192));return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+async function unpack(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const bin=atob(t),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text())}
+async function applyCfg(cfg){
+  if(!cfg||!cfg.c||!Array.isArray(cfg.p)||!Array.isArray(cfg.pr))throw new Error('Este link ou arquivo não é uma campanha válida.');
+  await clearImgs();IMP=null;Q='';SHARE=null;
+  await atomic(st=>{Object.assign(st,blank());const c=cfg.c;st.c.name=String(c.name||'');st.c.start=parseInt(c.start,10);st.c.end=parseInt(c.end,10);st.c.mode=c.mode==='numbers'?'numbers':'names';st.c.order=c.order==='random'?'random':'fixed';
+    st.p=cfg.p.map(x=>({n:parseInt(x.n,10),name:String(x.name||'').trim(),dept:String(x.dept||'')}));let mx=0;
+    st.pr=cfg.pr.map((x,i)=>{let id=String(x.id||'');if(!/^p\d+$/.test(id))id='p'+(1000+i);mx=Math.max(mx,+id.slice(1));return {id,name:String(x.name||'Prêmio'),desc:String(x.desc||''),qty:Math.max(1,parseInt(x.qty,10)||1)}});
+    st.seq=mx+1;st.b.max=cfg.b&&+cfg.b.max===90?90:75;st.b.pname=String((cfg.b&&cfg.b.pname)||'')});
+  for(const [k,v] of Object.entries(cfg.img||{}))if((k==='bingo'||/^p\d+$/.test(k))&&typeof v==='string'&&(/^data:image\/(png|jpe?g|webp|gif);base64,/.test(v)||/^https?:\/\//i.test(v)))await putImg(k,v);
+}
+async function importCfg(cfg){
+  const nm=(cfg&&cfg.c&&cfg.c.name)||'sem nome',np=(cfg&&cfg.p||[]).length,npr=(cfg&&cfg.pr||[]).length;
+  if(!(await ask({title:'Importar campanha?',text:`“${nm}” com ${np} participante(s) e ${npr} prêmio(s). Os dados que estão neste navegador agora serão substituídos.`,ok:'Importar'})))return false;
+  try{await applyCfg(cfg);toast('Campanha importada.');return true}catch(e){toast(e.message||'Não foi possível importar.','err');return false}
+}
+async function linkImport(t){let cfg;try{cfg=await unpack(t)}catch(e){toast('Este link de campanha está incompleto ou corrompido.','err');location.hash='campanha';return}
+  await importCfg(cfg);location.hash='campanha'}
 
 /* ---------- importação ---------- */
 async function readText(f){const b=await f.arrayBuffer();try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){return new TextDecoder('windows-1252').decode(b)}}
@@ -811,7 +855,7 @@ async function xlsxExport(){
   try{await lib('xlsx')}catch(e){return toast('Não foi possível carregar o gerador de planilhas. Verifique a internet.','err')}
   const sl=slots(S),ord=k=>sl.findIndex(s=>s.key===k)+1||'',list=S.d.slice().sort((a,b)=>a.at-b.at);
   const wb=XLSX.utils.book_new();
-  const ws=XLSX.utils.json_to_sheet(list.map(d=>({'Sorteio':ord(d.key),'Prêmio':d.pname,'Ganhador':d.name||'—','Número':pad(d.n),'Departamento/equipe':d.dept||'','Data':fmtD(d.at),'Horário':fmtT(d.at),'Status':DST[d.st]})));
+  const ws=XLSX.utils.json_to_sheet(list.map(d=>({'Sorteio':d.seqn||ord(d.key),'Prêmio':d.pname,'Ganhador':d.name||'—','Número':pad(d.n),'Departamento/equipe':d.dept||'','Data':fmtD(d.at),'Horário':fmtT(d.at),'Status':DST[d.st]})));
   ws['!cols']=[{wch:9},{wch:30},{wch:34},{wch:9},{wch:22},{wch:12},{wch:9},{wch:24}];XLSX.utils.book_append_sheet(wb,ws,'Resultados');
   const dm=new Map(S.d.map(d=>[d.n,d]));
   const ws2=XLSX.utils.json_to_sheet(S.p.slice().sort((a,b)=>a.n-b.n).map(p=>{const d=dm.get(p.n);return {'Número':pad(p.n),'Nome':p.name,'Departamento/equipe':p.dept||'','Situação':d?`${DST[d.st]} — ${d.pname}`:'Disponível'}}));
@@ -825,7 +869,7 @@ async function pdfExport(){
   const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),now=Date.now();
   doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text(S.c.name||'Sorteio',14,18);
   doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(110);doc.text(`Resultados exportados em ${fmtD(now)} às ${fmtT(now)} · ${okKeys(S).size} de ${sl.length} sorteios confirmados`,14,25);
-  doc.autoTable({startY:31,head:[['Foto','Sorteio','Prêmio','Ganhador','Número','Data','Horário','Status']],body:list.map(d=>['',ord(d.key),d.pname,(d.name||'—')+(d.dept?'\n'+d.dept:''),pad(d.n),fmtD(d.at),fmtT(d.at),DST[d.st]]),
+  doc.autoTable({startY:31,head:[['Foto','Sorteio','Prêmio','Ganhador','Número','Data','Horário','Status']],body:list.map(d=>['',String(d.seqn||ord(d.key)),d.pname,(d.name||'—')+(d.dept?'\n'+d.dept:''),pad(d.n),fmtD(d.at),fmtT(d.at),DST[d.st]]),
     styles:{fontSize:10,cellPadding:3,valign:'middle',minCellHeight:20},headStyles:{fillColor:[21,23,28],textColor:255},columnStyles:{0:{cellWidth:24},1:{cellWidth:18,halign:'center'},4:{halign:'right'}},
     didDrawCell:h=>{if(h.section!=='body'||h.column.index!==0)return;const d=list[h.row.index],im=IMG[d.pid],dm=dims[d.pid];if(!im||!dm||!im.startsWith('data:'))return;const bw=h.cell.width-4,bh=h.cell.height-4,s=Math.min(bw/dm[0],bh/dm[1]),w=dm[0]*s,hh=dm[1]*s;try{doc.addImage(im,'JPEG',h.cell.x+2+(bw-w)/2,h.cell.y+2+(bh-hh)/2,w,hh)}catch(e){}}});
   await saveFile(fname('pdf'),doc.output('blob'));markExported();
@@ -883,16 +927,17 @@ function confetti(sel='#cf'){
 /* ---------- modo apresentação ---------- */
 const isShow=()=>!$('#show').hidden;
 function setImg(el,id){const has=!!(id&&IMG[id]);el.hidden=!has;if(has)el.src=IMG[id];el.nextElementSibling.hidden=has}
-function curInfo(){const sl=slots(S),pd=pendingOf(S),key=pd?pd.key:(P.ph==='confirmed'&&P.dr?P.dr.key:(curSlot(S)||{}).key),i=sl.findIndex(s=>s.key===key);return {sl,i,slot:sl[i]||null}}
+function curInfo(){const sl=slots(S),pd=pendingOf(S),key=pd?pd.key:(P.ph==='confirmed'&&P.dr?P.dr.key:(curSlot(S)||{}).key),i=sl.findIndex(s=>s.key===key),n=rndOrder()?(P.ph==='confirmed'?okKeys(S).size:okKeys(S).size+1):i+1;return {sl,i,n,slot:sl[i]||null,mys:P.ph==='intro'&&needPick(S)}}
 function fillWin(d){$('#wName').textContent=d.name||pad(d.n);$('.wk').textContent=d.name?'Parabéns!':'Número sorteado!';$('.wn').hidden=!d.name;$('#wNum').textContent=pad(d.n);$('#wDept').textContent=d.dept||'';setImg($('#wImg'),d.pid);$('#wProd').textContent=d.pname}
 function renderShow(enter){
-  const sh=$('#show'),{sl,i,slot}=curInfo(),ok=okKeys(S);
+  const sh=$('#show'),{sl,n,slot,mys}=curInfo(),ok=okKeys(S);sh.classList.toggle('mys',!!mys);
   sh.dataset.phase=P.ph;sh.classList.toggle('nums',numMode());sh.classList.toggle('paused',S.c.status==='paused'&&!P.busy);
   $('#sName').textContent=S.c.name||'Sorteio';
-  $('#sCount').innerHTML=!sl.length?'':P.ph==='done'?`<b>${ok.size}</b> de ${sl.length} sorteios`:`Sorteio <b>${i+1}</b> de ${sl.length}`;
-  const pg=$('#sProg');if(sl.length<=40){pg.className='prog';pg.innerHTML=sl.map(s=>`<i class="${ok.has(s.key)?'d':slot&&s.key===slot.key?'c':''}"></i>`).join('')}else{pg.className='prog bar';pg.innerHTML=`<i style="width:${(ok.size/sl.length*100).toFixed(1)}%"></i>`}
+  $('#sCount').innerHTML=!sl.length?'':P.ph==='done'?`<b>${ok.size}</b> de ${sl.length} sorteios`:`Sorteio <b>${n}</b> de ${sl.length}`;
+  const pg=$('#sProg');if(sl.length<=40){pg.className='prog';pg.innerHTML=rndOrder()?sl.map((s,j)=>`<i class="${j<ok.size?'d':j===ok.size&&P.ph!=='done'?'c':''}"></i>`).join(''):sl.map(s=>`<i class="${ok.has(s.key)?'d':slot&&s.key===slot.key?'c':''}"></i>`).join('')}else{pg.className='prog bar';pg.innerHTML=`<i style="width:${(ok.size/sl.length*100).toFixed(1)}%"></i>`}
   const p=slot?prod(slot.pid):null;
-  if(p){$('#sTag').textContent=`Prêmio do sorteio ${i+1}`+(p.qty>1?` · ganhador ${slot.k} de ${p.qty}`:'');setImg($('#sImg'),p.id);$('#sProd').textContent=p.name;$('#sDesc').textContent=p.desc||''}
+  if(mys){$('#sTag').textContent=`Sorteio ${n} de ${sl.length}`;setImg($('#sImg'),null);$('#sProd').textContent='Prêmio surpresa';$('#sDesc').textContent='Qual será o prêmio? Ele vai ser sorteado agora!'}
+  else if(p){$('#sTag').textContent=`Prêmio do sorteio ${n}`+(p.qty>1?` · ganhador ${slot.k} de ${p.qty}`:'');setImg($('#sImg'),p.id);$('#sProd').textContent=p.name;$('#sDesc').textContent=p.desc||''}
   else{$('#sTag').textContent='';setImg($('#sImg'),null);$('#sProd').textContent=sl.length?'':'Cadastre os prêmios no painel';$('#sDesc').textContent=''}
   if(enter){const pc=$('.pcol');pc.classList.remove('enter');void pc.offsetWidth;pc.classList.add('enter')}
   const last=S.d.filter(d=>d.st==='ok').sort((a,b)=>(b.cat||b.at)-(a.cat||a.at)).slice(0,4);
@@ -906,7 +951,7 @@ function renderShow(enter){
 function ctl(){
   const st=S.c.status,m=$('#cMain');let t,icn='play',dis=false;
   if(st==='draft')t='Iniciar campanha';else if(st==='finished'){t='Campanha finalizada';dis=true;icn='flag'}else if(st==='paused')t='Retomar';
-  else{t={intro:'Iniciar sorteio',prep:'Sorteando…',spin:'Sorteando…',reveal:'Confirmar resultado',confirmed:curSlot(S)?'Próximo sorteio':'Ver resultado final',done:'Finalizar campanha'}[P.ph];icn={reveal:'check',confirmed:'next',done:'flag'}[P.ph]||'play';dis=P.busy}
+  else{t={intro:needPick(S)?'Sortear prêmio':'Iniciar sorteio',prep:'Sorteando…',spin:'Sorteando…',reveal:'Confirmar resultado',confirmed:remain(S).length?'Próximo sorteio':'Ver resultado final',done:'Finalizar campanha'}[P.ph];icn={reveal:'check',confirmed:'next',done:'flag'}[P.ph]||'play';dis=P.busy}
   m.innerHTML=ic(icn)+esc(t);m.disabled=dis;
   $('#cVoid').hidden=!(P.ph==='reveal'&&!P.busy&&st!=='finished');
   const pb=$('#cPause');pb.hidden=!(st==='running'||st==='paused');pb.disabled=P.busy;pb.innerHTML=st==='paused'?ic('play'):ic('pause');pb.setAttribute('aria-label',st==='paused'?'Retomar':'Pausar');
@@ -942,7 +987,7 @@ function openShow(){
 }
 function enterShow(){
   $('#show').hidden=false;document.body.style.overflow='hidden';P.busy=false;
-  const pd=pendingOf(S);if(pd){P.dr=pd;P.ph='reveal'}else{P.dr=null;P.ph=curSlot(S)?'intro':'done'}
+  const pd=pendingOf(S);if(pd){P.dr=pd;P.ph='reveal'}else{P.dr=null;P.ph=remain(S).length?'intro':'done'}
   if(!S.c.opened)save(st=>{st.c.opened=true},false);
   renderShow(true);wake();
 }
@@ -952,14 +997,26 @@ async function mainAct(){
   if(st==='draft'){if(await pop('Iniciar a campanha? Os sorteios serão liberados.'))await setStatus('running');return}
   if(st==='paused'){await setStatus('running');return}
   if(st!=='running')return;
-  if(P.ph==='intro'){const {i,sl,slot}=curInfo();if(!slot){P.ph='done';renderShow();return}
+  if(P.ph==='intro'){const {n,sl,slot}=curInfo();if(!remain(S).length){P.ph='done';renderShow();return}
     if(!availCount(S))return toast('Não há números disponíveis para sortear.','err');
-    if(await pop(`Iniciar o sorteio ${i+1} de ${sl.length}: ${prod(slot.pid).name}?`))runDraw();return}
+    if(needPick(S)){rollPrize();return}
+    if(!slot)return;
+    runDraw();return}
   if(P.ph==='reveal'){const d=pendingOf(S);if(!d)return;
     if(await pop(d.name?`Confirmar ${d.name} (Nº ${pad(d.n)}) como ganhador de ${d.pname}?`:`Confirmar o número ${pad(d.n)} como ganhador de ${d.pname}?`)&&await save(s=>{const x=pendingOf(s);if(!x)throw new Error('Nenhum resultado aguardando confirmação.');x.st='ok';x.cat=Date.now()},false)){P.dr=S.d.find(x=>x.id===d.id);P.ph='confirmed';renderShow();chime()}return}
-  if(P.ph==='confirmed'){const n=curSlot(S);if(!n){P.ph='done';renderShow();confetti();fanfare();return}
-    if(await pop(`Avançar para o próximo prêmio: ${prod(n.pid).name}?`)){P.dr=null;P.ph='intro';renderShow(true)}return}
+  if(P.ph==='confirmed'){const n=curSlot(S);if(!remain(S).length){P.ph='done';renderShow();confetti();fanfare();return}
+    P.dr=null;P.ph='intro';renderShow(true);return}
   if(P.ph==='done'&&await pop('Finalizar a campanha? Nenhum novo sorteio poderá ser feito.'))await setStatus('finished');
+}
+async function rollPrize(){
+  if(P.busy)return;P.busy=true;ctl();
+  const ok=await save(st=>{if(st.c.status!=='running')throw new Error('A campanha não está em andamento.');if(pendingOf(st))throw new Error('Já existe um resultado aguardando confirmação.');const r=remain(st);if(!r.length)throw new Error('Todos os sorteios já foram realizados.');st.c.cur=r[rnd(r.length)].key},false);
+  if(!ok){P.busy=false;ctl();return}
+  const prods=[...new Set(remain(S).map(s=>s.pid))],img=$('#sImg'),nm=$('#sProd'),fr=$('#stage .pframe');
+  $('#show').classList.remove('mys');$('#sTag').textContent='Sorteando o prêmio…';$('#sDesc').textContent='';
+  if(prods.length>1&&!reduced){let i=rnd(prods.length),d=55;const t0=performance.now(),D=3400;
+    while(performance.now()-t0<D){i=(i+1)%prods.length;const p=prod(prods[i]);setImg(img,p.id);nm.textContent=p.name;tick();fr.classList.remove('flip');void fr.offsetWidth;fr.classList.add('flip');await sleep(d);d=55+((performance.now()-t0)/D)**2*420}}
+  P.busy=false;renderShow(true);fanfare();
 }
 async function runDraw(){
   P.busy=true;P.poolN=availCount(S);ctl();
@@ -969,7 +1026,7 @@ async function runDraw(){
     const s=curSlot(st);if(!s)throw new Error('Todos os sorteios já foram realizados.');
     const w=pickAvail(st);if(!w)throw new Error('Não há números disponíveis para sortear.');
     const p=st.pr.find(x=>x.id===s.pid);
-    st.d.push({id:'d'+(st.seq++),key:s.key,pid:s.pid,pname:p.name,n:w.n,name:numMode(st)?'':w.name,dept:numMode(st)?'':(w.dept||''),at:Date.now(),st:'pending'});
+    st.d.push({id:'d'+(st.seq++),key:s.key,pid:s.pid,pname:p.name,n:w.n,name:numMode(st)?'':w.name,dept:numMode(st)?'':(w.dept||''),at:Date.now(),st:'pending',seqn:okKeys(st).size+1});
   },false);
   if(!ok){P.busy=false;renderShow();return}
   P.dr=pendingOf(S);fillWin(P.dr);
@@ -1098,7 +1155,7 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ---------- inicialização ---------- */
-function route(){const h=decodeURIComponent(location.hash.slice(1));const wasI=!$('#intro').hidden;$('#intro').hidden=!(h===''||h==='inicio');if(!$('#intro').hidden){if(!wasI)introRun();if(isShow())exitShow();if(isB())exitB();return}if(h==='apresentacao'){if(isB())exitB();enterShow();return}if(h==='bingo-telao'){if(isShow())exitShow();enterB();return}if(isShow())exitShow();if(isB())exitB();TAB=TABS.some(t=>t[0]===h)?h:'campanha';EDIT=null;render();scrollTo(0,0)}
+function route(){const raw=location.hash.slice(1);if(raw.startsWith('c=')){$('#intro').hidden=true;linkImport(raw.slice(2));return}const h=decodeURIComponent(raw);const wasI=!$('#intro').hidden;$('#intro').hidden=!(h===''||h==='inicio');if(!$('#intro').hidden){if(!wasI)introRun();if(isShow())exitShow();if(isB())exitB();return}if(h==='apresentacao'){if(isB())exitB();enterShow();return}if(h==='bingo-telao'){if(isShow())exitShow();enterB();return}if(isShow())exitShow();if(isB())exitB();TAB=TABS.some(t=>t[0]===h)?h:'campanha';EDIT=null;render();scrollTo(0,0)}
 async function refresh(){if(!db||P.busy)return;const s=await getKV();if(!s)return;S=s;await loadImgs();if(isShow()){if(P.ph==='intro'&&pendingOf(S)){P.dr=pendingOf(S);P.ph='reveal'}renderShow()}else if(isB()){if(!BB)renderB(false)}else render()}
 (async()=>{
   for(const el of document.querySelectorAll('[data-ic]'))el.outerHTML=ic(el.dataset.ic);
