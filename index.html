@@ -22,7 +22,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer;white-space:nowrap;text-decoration:none}
-.btn:hover{border-color:var(--mut)}.btn:disabled{opacity:.45;cursor:default}
+a.btn{color:var(--ink)}.btn:hover{border-color:var(--mut)}.btn:disabled{opacity:.45;cursor:default}
 .btn.acc{background:var(--acc);border-color:var(--acc);color:#fff}.btn.dng{color:var(--acc)}.btn.dng.acc,.btn.dng:is(#mOk){background:var(--acc);color:#fff;border-color:var(--acc)}
 .ib{width:40px;height:40px;display:inline-grid;place-items:center;border-radius:10px;border:0;background:transparent;color:var(--mut);cursor:pointer}.ib:hover{background:var(--soft);color:var(--ink)}.ib:disabled{opacity:.3;cursor:default}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--mut);white-space:nowrap}
@@ -50,7 +50,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 <header class="top">
   <div class="tin">
     <div class="brand"><a class="mark" href="#inicio" title="Tela inicial" aria-label="Tela inicial"><i data-ic="ticket"></i></a><div><b id="hName">Nova campanha</b><span id="hStat" class="chip">Rascunho</span></div></div>
-    <button class="btn acc" data-act="show"><i data-ic="monitor"></i>Modo apresentação</button>
+    <div class="acts"><a class="btn" href="#inicio"><i data-ic="flag"></i>Tela inicial</a><button class="btn acc" data-act="show"><i data-ic="monitor"></i>Modo apresentação</button></div>
   </div>
   <nav class="tabs" id="tabs" aria-label="Seções"></nav>
 </header>
@@ -145,9 +145,9 @@ textarea.in{resize:vertical;min-height:64px}
 #intro[hidden]{display:none}
 #intro::before{content:"";position:absolute;inset:-20%;background:radial-gradient(40% 36% at 50% 50%,rgba(255,171,0,.16),transparent 70%);animation:drift 14s ease-in-out infinite alternate;pointer-events:none}
 .ic{position:relative;align-self:center;display:grid;justify-items:center;gap:clamp(24px,5vh,56px);padding:0 6vw}
-#introLogo{position:relative;border:0;background:none;padding:clamp(12px,2vw,28px);border-radius:24px;cursor:pointer;overflow:hidden;animation:lin 1.2s cubic-bezier(.2,.8,.2,1) both;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+#introLogo{position:relative;border:0;background:none;padding:clamp(12px,2vw,28px);border-radius:24px;cursor:pointer;animation:lin 1.2s cubic-bezier(.2,.8,.2,1) both;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 #introLogo:hover{transform:scale(1.03)}#introLogo:focus{outline:none}#introLogo:focus-visible{outline:2px solid #ffab00;outline-offset:6px}
-#introLogo img{display:block;width:min(78vw,980px);height:auto;animation:glow 3.2s 1.2s ease-in-out infinite}
+#introLogo img{display:block;width:min(78vw,980px);height:auto}
 @keyframes glow{50%{filter:drop-shadow(0 0 22px rgba(255,171,0,.35))}}
 @keyframes lin{from{opacity:0;transform:translateY(24px) scale(.94);filter:blur(8px)}}
 .ih{margin:0;text-align:center;display:inline-flex;align-items:center;gap:10px;font-size:clamp(16px,2.2vh,22px);font-weight:600;color:#c9ccd4;animation:lin 1s .6s both}
@@ -156,6 +156,41 @@ textarea.in{resize:vertical;min-height:64px}
 .il{position:relative;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:0 16px 28px;animation:lin 1s .9s both}
 .il a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;color:#9ea2ad;text-decoration:none;font-weight:600;font-size:15px}
 .il a:hover{color:#fff;background:rgba(255,255,255,.06)}
+</style>
+<template id="carT"><div class="racer"><svg viewBox="0 0 640 160" aria-hidden="true"><defs><linearGradient id="cbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#43464f"/><stop offset=".55" stop-color="#22242a"/><stop offset="1" stop-color="#121317"/></linearGradient></defs>
+<ellipse cx="330" cy="148" rx="300" ry="8" fill="rgba(0,0,0,.5)"/>
+<g class="cb">
+<rect x="18" y="26" width="12" height="74" rx="3" fill="#1c1e23"/><path d="M18 26h100l-7 17H22z" fill="#ffab00"/><path d="M74 43h18l12 52H80z" fill="#1c1e23"/>
+<path d="M58 120L68 94Q90 79 150 77L252 75Q276 47 312 45H350Q373 47 386 71L470 83Q560 93 614 110L618 120Z" fill="url(#cbg)"/>
+<path d="M150 97H470Q540 101 604 111L602 116Q540 107 470 105H150Z" fill="#ffab00"/>
+<path d="M180 86H300L290 96H176Z" fill="#fff" opacity=".9"/>
+<path d="M252 75Q264 41 302 41L306 51Q278 53 270 75Z" fill="#1c1e23"/>
+<path d="M302 67Q320 55 354 57L374 71Z" fill="#0a0b0e"/>
+<circle cx="333" cy="58" r="13" fill="#ffab00"/><rect x="329" y="52" width="17" height="7" rx="3" fill="#111"/>
+<path d="M284 70Q302 36 362 40L374 47" stroke="#2c2e35" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M546 120H636L632 129H538Z" fill="#ffab00"/><rect x="627" y="103" width="8" height="27" rx="2" fill="#1c1e23"/>
+<rect x="88" y="117" width="476" height="6" fill="#0c0d10"/>
+</g>
+<g transform="translate(152 112)"><circle r="35" fill="#0f1012"/><circle r="26" fill="#1c1d21" stroke="#ffab00" stroke-width="2.5"/><path class="spk" d="M0-21V21M-21 0H21M-15-15L15 15M-15 15L15-15" stroke="#555963" stroke-width="3"/><circle r="6" fill="#ffab00"/></g>
+<g transform="translate(500 115)"><circle r="31" fill="#0f1012"/><circle r="23" fill="#1c1d21" stroke="#ffab00" stroke-width="2.5"/><path class="spk" d="M0-18V18M-18 0H18M-13-13L13 13M-13 13L13-13" stroke="#555963" stroke-width="3"/><circle r="5" fill="#ffab00"/></g>
+</svg></div></template>
+<style>
+.racer{position:fixed;left:0;z-index:38;pointer-events:none;will-change:transform;transform:translate3d(-115%,0,0);animation:race var(--d,1.4s) var(--e,cubic-bezier(.45,.05,.4,1)) var(--w,0s) forwards}
+#show .racer,#intro .racer{position:absolute}
+.racer svg{display:block;width:100%;height:auto;overflow:visible}
+.racer::before{content:"";position:absolute;right:90%;top:30%;width:65vw;height:48%;background:repeating-linear-gradient(180deg,transparent 0 10%,rgba(255,171,0,.6) 10% 13%,transparent 13% 24%,rgba(255,255,255,.4) 24% 26%,transparent 26% 34%);-webkit-mask-image:linear-gradient(90deg,transparent,#000);mask-image:linear-gradient(90deg,transparent,#000)}
+.racer .cb{animation:rumble .07s linear infinite}
+.racer .spk{transform-box:fill-box;transform-origin:center;animation:spin .1s linear infinite}
+@keyframes race{to{transform:translate3d(calc(100vw + 15%),0,0)}}
+.racer.rev{left:auto;right:0;transform:translate3d(115%,0,0);animation-name:raceR}.racer.rev svg{transform:scaleX(-1)}
+.racer.rev::before{right:auto;left:90%;-webkit-mask-image:linear-gradient(270deg,transparent,#000);mask-image:linear-gradient(270deg,transparent,#000)}
+@keyframes raceR{to{transform:translate3d(calc(-100vw - 15%),0,0)}}
+@keyframes rumble{50%{transform:translateY(1.2px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+#introLogo img{clip-path:inset(-80px 100% -80px -80px)}
+#intro.run #introLogo img{animation:wipe 1s .55s cubic-bezier(.45,.05,.4,1) forwards,glow 3.2s 2.2s ease-in-out infinite}
+@keyframes wipe{to{clip-path:inset(-80px -80px -80px -80px)}}
+@media (prefers-reduced-motion:reduce){#introLogo img{clip-path:none}.racer{display:none}}
 </style>
 <div id="intro" hidden>
   <div class="ic">
@@ -882,6 +917,25 @@ function ctl(){
 function pop(text){if(P.popRes)P.popRes(false);return new Promise(res=>{$('#popT').textContent=text;$('#pop').hidden=false;P.popRes=v=>{$('#pop').hidden=true;P.popRes=null;res(v);wake()};wake();$('#popOk').focus()})}
 function wake(){const sh=$('#show');sh.classList.remove('idle');clearTimeout(P.idleT);P.idleT=setTimeout(()=>{if(!P.popRes&&!$('#ctl').matches(':hover'))sh.classList.add('idle')},3200)}
 function fs(on){try{if(on===false||document.fullscreenElement){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}else document.documentElement.requestFullscreen().catch(()=>toast('Tela cheia indisponível aqui. Use F11 no navegador.'))}catch(e){toast('Tela cheia indisponível aqui. Use F11 no navegador.')}}
+function race(host,{top='40%',w='min(58vw,760px)',d=1.4,wait=0,sound=true,rev=false}={}){
+  if(reduced)return;const el=$('#carT').content.firstElementChild.cloneNode(true);if(rev)el.classList.add('rev');
+  el.style.top=top;el.style.width=w;el.style.setProperty('--d',d+'s');el.style.setProperty('--w',wait+'s');
+  el.addEventListener('animationend',e=>{if(e.target===el)el.remove()});host.appendChild(el);
+  if(sound)setTimeout(()=>engine(d),wait*1000);
+}
+function engine(d){const a=ac();if(!a||!P.snd)return;try{const t=a.currentTime,o=a.createOscillator(),o2=a.createOscillator(),g=a.createGain(),f=a.createBiquadFilter();
+  o.type='sawtooth';o2.type='square';f.type='lowpass';f.frequency.value=1400;
+  o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(420,t+d*.45);o.frequency.exponentialRampToValueAtTime(170,t+d);
+  o2.frequency.setValueAtTime(55,t);o2.frequency.exponentialRampToValueAtTime(210,t+d*.45);o2.frequency.exponentialRampToValueAtTime(85,t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.09,t+d*.4);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(f);o2.connect(f);f.connect(g).connect(a.destination);o.start(t);o2.start(t);o.stop(t+d+.05);o2.stop(t+d+.05)}catch(e){}}
+let introT=0;
+function introRun(){const it=$('#intro');it.classList.remove('run');void it.offsetWidth;it.classList.add('run');race(it,{top:'calc(50% - min(9vw,118px))',d:1.6,wait:.2,sound:false});
+  clearInterval(introT);let lane=0;introT=setInterval(()=>{if($('#intro').hidden||document.hidden)return;lane=1-lane;race($('#intro'),lane?{top:'72%',w:'min(30vw,380px)',d:1.8,sound:false}:{top:'6%',w:'min(30vw,380px)',d:1.8,sound:false,rev:true})},5000)}
+function introGo(){
+  const np=!hasPool(S);if(np||!S.pr.length)return openShow();
+  ac();if(!document.fullscreenElement)fs(true);race($('#intro'),{top:'calc(50% - min(9vw,118px))',d:.9});setTimeout(()=>{location.hash='apresentacao'},reduced?0:750);
+}
 function openShow(){
   const np=!hasPool(S);if(np||!S.pr.length){ask({title:'Faltam dados para o sorteio',text:`Antes de abrir a apresentação, cadastre ${np?'os participantes':''}${np&&!S.pr.length?' e ':''}${!S.pr.length?'os prêmios':''}.`,ok:'Entendi'});return}
   ac();if(!document.fullscreenElement)fs(true);location.hash='apresentacao';
@@ -922,7 +976,8 @@ async function runDraw(){
   P.ph='prep';renderShow();await countdown();
   P.ph='spin';$('#sPool').textContent=`Sorteando entre ${P.poolN.toLocaleString('pt-BR')} números disponíveis`;$('.frame').classList.remove('hit');renderShow();
   await sleep(reduced?100:450);await spin(P.dr);
-  $('.frame').classList.add('hit');tone(220,.5,'sawtooth',.05);await sleep(reduced?200:1300);
+  $('.frame').classList.add('hit');tone(220,.5,'sawtooth',.05);await sleep(reduced?200:900);
+  race($('#show'),{top:'58%',w:'min(62vw,900px)',d:1.1});await sleep(reduced?0:420);
   P.busy=false;P.ph='reveal';renderShow();fanfare();confetti();
 }
 async function countdown(){const cd=$('#cd');cd.innerHTML='';await sleep(reduced?300:1500);for(const n of [3,2,1]){cd.innerHTML=`<span>${n}</span>`;tone(n===1?988:660,.2,'sine',.12);await sleep(reduced?250:880)}cd.innerHTML=''}
@@ -939,8 +994,8 @@ function spin(d){return new Promise(res=>{
 async function voidAct(){const d=pendingOf(S);if(!d||P.busy)return;
   if(await pop(`Anular o resultado de ${d.name?d.name+' (Nº '+pad(d.n)+')':'número '+pad(d.n)}? O número continuará fora dos próximos sorteios e este prêmio será sorteado novamente.`)&&await save(s=>{const x=pendingOf(s);if(!x)throw new Error('Nenhum resultado para anular.');x.st='void';x.vat=Date.now()},false)){P.dr=null;P.ph='intro';renderShow(true);toast('Resultado anulado.')}}
 async function togglePause(){if(P.busy)return;const st=S.c.status;if(st==='running')await setStatus('paused');else if(st==='paused')await setStatus('running')}
-$('#introLogo').onclick=()=>{ac();openShow()};
-document.addEventListener('keydown',e=>{if(!$('#intro').hidden&&$('#modal').hidden&&(e.key==='Enter'||e.key===' ')&&e.target===document.body){e.preventDefault();ac();openShow()}});
+$('#introLogo').onclick=()=>introGo();
+document.addEventListener('keydown',e=>{if(!$('#intro').hidden&&$('#modal').hidden&&(e.key==='Enter'||e.key===' ')&&e.target===document.body){e.preventDefault();introGo()}});
 $('#cMain').onclick=()=>{ac();mainAct()};$('#cVoid').onclick=voidAct;$('#cPause').onclick=togglePause;
 $('#cSnd').onclick=()=>{P.snd=!P.snd;ctl();if(P.snd)chime()};$('#cFull').onclick=()=>fs();
 $('#cExit').onclick=()=>{if(P.busy)return toast('Aguarde o fim da animação.');location.hash='campanha'};
@@ -1043,7 +1098,7 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ---------- inicialização ---------- */
-function route(){const h=decodeURIComponent(location.hash.slice(1));$('#intro').hidden=!(h===''||h==='inicio');if(!$('#intro').hidden){if(isShow())exitShow();if(isB())exitB();return}if(h==='apresentacao'){if(isB())exitB();enterShow();return}if(h==='bingo-telao'){if(isShow())exitShow();enterB();return}if(isShow())exitShow();if(isB())exitB();TAB=TABS.some(t=>t[0]===h)?h:'campanha';EDIT=null;render();scrollTo(0,0)}
+function route(){const h=decodeURIComponent(location.hash.slice(1));const wasI=!$('#intro').hidden;$('#intro').hidden=!(h===''||h==='inicio');if(!$('#intro').hidden){if(!wasI)introRun();if(isShow())exitShow();if(isB())exitB();return}if(h==='apresentacao'){if(isB())exitB();enterShow();return}if(h==='bingo-telao'){if(isShow())exitShow();enterB();return}if(isShow())exitShow();if(isB())exitB();TAB=TABS.some(t=>t[0]===h)?h:'campanha';EDIT=null;render();scrollTo(0,0)}
 async function refresh(){if(!db||P.busy)return;const s=await getKV();if(!s)return;S=s;await loadImgs();if(isShow()){if(P.ph==='intro'&&pendingOf(S)){P.dr=pendingOf(S);P.ph='reveal'}renderShow()}else if(isB()){if(!BB)renderB(false)}else render()}
 (async()=>{
   for(const el of document.querySelectorAll('[data-ic]'))el.outerHTML=ic(el.dataset.ic);
